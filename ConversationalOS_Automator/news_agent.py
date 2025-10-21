@@ -1,21 +1,20 @@
 import requests
 
 def get_news():
-    url = "https://gnews.io/api/v4/top-headlines"
-    params = {
-        "token": "demo",   # Replace with your GNews token if you have one
-        "lang": "en",
-        "country": "us",
-        "max": 3
-    }
+    api_key = "pub_e29ce52268654a02a053407cb4c92be3"  # Replace with your real key
+    url = f"https://newsdata.io/api/1/news?apikey={api_key}&country=us&language=en&category=technology"
 
-    response = requests.get(url, params=params)
+    response = requests.get(url)
     if response.status_code == 200:
         data = response.json()
-        articles = data.get("articles", [])
-        news_list = "🗞️ Top Headlines:\n\n"
-        for i, article in enumerate(articles, 1):
-            news_list += f"{i}. {article['title']}\n   🔗 {article['url']}\n\n"
+        articles = data.get("results", [])
+        if not articles:
+            return "⚠️ No news articles found at this moment."
+
+        news_list = "🗞️ Latest News:\n\n"
+        for i, article in enumerate(articles[:5], 1):  # show top 5
+            news_list += f"{i}. {article['title']}\n"
+            news_list += f"   🔗 {article['link']}\n\n"
         return news_list
     else:
-        return "❌ Failed to fetch news."
+        return f"❌ Failed to fetch news. Status code: {response.status_code}"
